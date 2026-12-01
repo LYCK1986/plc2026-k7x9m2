@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>POG LEGEND CUP 領収書のお申し込み</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#173b2c;--green2:#24533f;--gold:#b8964f;--gold-l:#e9dcbc;--ink:#1f2421;--mute:#5d655f;--bg:#f7f4ec;--card:#fffdf8;--ng:#a33b2f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;line-height:1.8;font-size:15px}
+  header{background:var(--green);color:#fff;padding:48px 20px 40px;text-align:center;border-bottom:4px solid var(--gold)}
+  header .en{font-family:"Shippori Mincho",serif;letter-spacing:.25em;color:var(--gold-l);font-size:13px}
+  header h1{font-family:"Shippori Mincho",serif;font-size:28px;margin:10px 0 6px;letter-spacing:.08em}
+  header p{margin:0;font-size:13px;opacity:.85}
+  main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+  section{background:var(--card);border-radius:12px;padding:24px 20px;margin-bottom:20px;border:1px solid #ece5d3}
+  h2{font-family:"Shippori Mincho",serif;color:var(--green);font-size:19px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--gold-l)}
+  .rform{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+  .rform label{display:flex;flex-direction:column;font-size:14px;color:var(--green2);gap:4px}
+  .rform .req{display:inline-block;font-size:11px;background:var(--green);color:#fff;border-radius:3px;padding:0 5px;margin-left:6px;align-self:flex-start;position:relative;top:-1px}
+  .rform input,.rform textarea{font:inherit;padding:10px 12px;border:1px solid #d9d0bb;border-radius:8px;background:#fff}
+  .rform button{font:inherit;font-weight:700;background:var(--green);color:#fff;border:none;border-radius:999px;padding:12px;cursor:pointer}
+  .rform button:disabled{background:#9aa89f;cursor:default}
+  .rmsg{font-size:14px;min-height:1em}
+  .rmsg.ok{color:#2e6b4a}.rmsg.err{color:var(--ng)}
+  footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 40px}
+  footer b{color:var(--ink)}
+  @media (max-width:520px){header h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="en">COURT TO TURF</div>
+  <h1>POG LEGEND CUP<br>領収書のお申し込み</h1>
+  <p>2026年11月30日（月）京葉カントリー倶楽部</p>
+</header>
+
+<main>
+  <section>
+    <h2>領収書について</h2>
+    <p style="margin-top:0">大変申し訳ございませんが、インボイス制度の関係上、領収書は<b>京葉カントリー倶楽部から後日、手書きのものを郵送</b>でのお渡しとなります。</p>
+    <p style="margin-bottom:0">領収書が必要な方は、下記のフォームからお申し込みください。</p>
+  </section>
+
+  <section>
+    <h2>お申し込みフォーム</h2>
+    <form id="receiptForm" class="rform" novalidate>
+      <label>お名前<span class="req">必須</span><input type="text" name="name" required autocomplete="name"></label>
+      <label>メールアドレス<span class="req">必須</span><input type="email" name="email" required autocomplete="email"></label>
+      <label>電話番号<input type="tel" name="tel" autocomplete="tel"></label>
+      <label>領収書の宛名<span class="req">必須</span><input type="text" name="payee" required placeholder="例：株式会社〇〇"></label>
+      <label>郵便番号<span class="req">必須</span><input type="text" name="zip" required inputmode="numeric" autocomplete="postal-code" placeholder="例：123-4567"></label>
+      <label>送付先住所<span class="req">必須</span><input type="text" name="address" required autocomplete="street-address" placeholder="都道府県から建物名・部屋番号まで"></label>
+      <label>備考<textarea name="note" rows="2" placeholder="但し書きのご希望など"></textarea></label>
+      <button type="submit" id="receiptBtn">申し込む</button>
+      <div class="rmsg" id="receiptMsg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  お問い合わせ<br>
+  <b>POG実行委員会 黒田ルーク<br><a href="tel:08088115093" style="color:inherit;text-decoration:none">080-8811-5093</a></b>
+</footer>
+
+<script>
+// 当日のご案内ページと同じ Google Apps Script（同じスプレッドシートに追記）
+const FORM_API_URL = "https://script.google.com/macros/s/AKfycbwU556NLrAKzIkAr9U7BUZ1GK7KKxfJjlHGRiIf1B8md1slR_MJ7wCxVPbDMGVSHg77cA/exec";
+
+(function(){
+  const form=document.getElementById("receiptForm"), btn=document.getElementById("receiptBtn"), msg=document.getElementById("receiptMsg");
+  function setMsg(t,c){msg.textContent=t;msg.className="rmsg "+(c||"");}
+  form.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const fd=new FormData(form), d={type:"receipt"};
+    ["name","email","tel","payee","zip","address","note"].forEach(k=>d[k]=(fd.get(k)||"").trim());
+    if(!d.name||!d.email||!d.payee||!d.zip||!d.address){setMsg("必須項目を入力してください。","err");return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){setMsg("メールアドレスの形式を確認してください。","err");return;}
+    btn.disabled=true; setMsg("送信中…");
+    try{
+      const res=await fetch(FORM_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});
+      const r=await res.json();
+      if(r.ok){form.reset();setMsg("お申し込みを受け付けました。後日、京葉カントリー倶楽部より郵送いたします。","ok");}
+      else setMsg(r.message||"送信できませんでした。","err");
+    }catch(err){setMsg("送信できませんでした。時間をおいて再度お試しください。","err");}
+    btn.disabled=false;
+  });
+})();
+</script>
+</body>
+</html>
